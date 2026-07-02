@@ -56,7 +56,13 @@ export default async (request, context) => {
 
     if (docFields) {
       title = docFields.title?.stringValue || title;
-      imageUrl = docFields.imageUrl?.stringValue || imageUrl;
+      
+      // ডাবল-সেফটি চেক: ডাটাবেজে imageUrl, image, বা imageurl যে বানানেই থাকুক না কেন তা স্বয়ংক্রিয়ভাবে রিড করবে
+      imageUrl = docFields.imageUrl?.stringValue || 
+                 docFields.image?.stringValue || 
+                 docFields.imageurl?.stringValue || 
+                 imageUrl;
+                 
       const rawDesc = docFields.description?.stringValue || description;
       description = rawDesc.replace(/<\/?[^>]+(>|$)/g, "").substring(0, 150) + "...";
     }
@@ -74,8 +80,10 @@ export default async (request, context) => {
     <meta name="twitter:card" content="summary_large_image">
   `;
 
+  // মূল HTML ফাইলে থাকা আগের ডিফল্ট <title> ট্যাগটি মুছে ফেলা
   html = html.replace(/<title>.*?<\/title>/gi, '');
 
+  // <head> ট্যাগের ঠিক নিচে নতুন মেটা ট্যাগগুলো বসানো
   html = html.replace(/<head>/i, `<head>${metaTags}`);
 
   return new Response(html, {
